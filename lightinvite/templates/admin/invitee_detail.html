@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ invitee.name }} - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>👤 {{ invitee.name }}</h1>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin.dashboard', admin=request.args.get('admin')) }}">Dashboard</a>
+        <a href="{{ url_for('admin.new_invitee', admin=request.args.get('admin')) }}">Add Invitee</a>
+    </div>
+</div>
+
+<div class="detail-section">
+    <h3>Invitee Information</h3>
+    <p><strong>Name:</strong> {{ invitee.name }}</p>
+    <p><strong>Created:</strong> {{ invitee.created|localtime }}</p>
+    
+    <h4>Invitation Token</h4>
+    <div class="token-display">{{ invitee.invite_token }}</div>
+    <p style="margin-top: 10px;">
+        <strong>Invite URL:</strong> 
+        <a href="{{ request.url_root }}?v={{ invitee.invite_token }}" target="_blank">
+            {{ request.url_root }}?v={{ invitee.invite_token }}
+        </a>
+    </p>
+
+    <div style="margin-top: 15px;">
+        <h4>QR Code Options</h4>
+        <a href="{{ url_for('admin.view_qr_code', id=invitee.id, admin=request.args.get('admin')) }}" class="btn btn-success" target="_blank">📱 View QR Code</a>
+        <a href="{{ url_for('admin.generate_qr_code_route', id=invitee.id, admin=request.args.get('admin')) }}" class="btn btn-warning">💾 Download QR Code</a>
+        <p style="font-size: 12px; color: #666; margin-top: 5px;">
+            View opens QR code in new tab, Download saves as PNG file
+        </p>
+    </div>
+</div>
+
+{% if rsvp %}
+<div class="detail-section">
+    <h3>RSVP Response</h3>
+    <p><strong>Group Size:</strong> {% if rsvp.group_size == -1 %}Unable to Attend{% else %}{{ rsvp.group_size }} person{{ 's' if rsvp.group_size != 1 else '' }}{% endif %}</p>
+    <p><strong>Responded:</strong> {{ rsvp.created|localtime }}</p>
+    {% if rsvp.updated != rsvp.created %}
+    <p><strong>Last Updated:</strong> {{ rsvp.updated|localtime }}</p>
+    {% endif %}
+</div>
+{% else %}
+<div class="detail-section">
+    <h3>RSVP Response</h3>
+    <p><em>No response yet</em></p>
+</div>
+{% endif %}
+
+<div style="margin-top: 30px;">
+    <a href="{{ url_for('admin.edit_invitee', id=invitee.id, admin=request.args.get('admin')) }}" class="btn btn-primary">Edit Invitee</a>
+    
+    <form method="post" action="{{ url_for('admin.regenerate_token', id=invitee.id, admin=request.args.get('admin')) }}" style="display: inline; margin-left: 10px;">
+        <button type="submit" class="btn btn-warning" onclick="return confirm('Are you sure? This will invalidate the current invitation link.')">Regenerate Token</button>
+    </form>
+    
+    <form method="post" action="{{ url_for('admin.delete_invitee', id=invitee.id, admin=request.args.get('admin')) }}" style="display: inline; margin-left: 10px;">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure? This will permanently delete the invitee and all their data.')">Delete Invitee</button>
+    </form>
+</div>
+{% endblock %}

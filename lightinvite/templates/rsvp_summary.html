@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>{{ app_config.EVENT_NAME|safe }} - RSVP Confirmation</h1>
+
+<p><strong>Thank you, {{ invitee.name }}!</strong></p>
+<p>Your RSVP has been received. Here's a summary:</p>
+<p>{{ app_config.EVENT_DESCRIPTION|safe }}</p>
+<p><strong>When:</strong> {{ app_config.EVENT_WHEN|safe }}</p>
+<p><strong>Where:</strong> {{ app_config.EVENT_WHERE|safe }}</p>
+
+<div class="summary-item">
+    <strong>Group Size:</strong> {% if rsvp.group_size == -1 %}Unable to Attend{% else %}{{ rsvp.group_size }} person{{ 's' if rsvp.group_size != 1 else '' }}{% endif %}
+</div>
+
+<div class="summary-item">
+    <strong>Submitted:</strong> {{ rsvp.created|localtime }}
+    {% if rsvp.updated != rsvp.created %}
+        <br><strong>Last Updated:</strong> {{ rsvp.updated|localtime }}
+    {% endif %}
+</div>
+
+<a href="{{ url_for('main.edit_rsvp', v=request.args.get('v')) }}" class="edit-btn">
+    Edit RSVP
+</a>
+
+<div style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 5px; text-align: center;">
+    <p style="color: #666; font-style: italic; margin: 0;">
+    {% if rsvp.group_size == -1 %}
+        Thank you for letting us know! We're sorry to hear you won't be joining us, but we thank you for letting us know! 🎉
+    {% else %}
+        Thank you for your RSVP! We're so excited for you to join us! 🎉
+    {% endif %}
+    </p>
+</div>
+{% endblock %}

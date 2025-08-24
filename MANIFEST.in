@@ -1,0 +1,4 @@
+include lightinvite/schema.sql
+graft lightinvite/static
+graft lightinvite/templates
+global-exclude *.pyc

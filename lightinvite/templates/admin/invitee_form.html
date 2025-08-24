@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} Invitee - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>{% if editing %}✏️ Edit Invitee{% else %}➕ Add New Invitee{% endif %}</h1>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin.dashboard', admin=request.args.get('admin')) }}">Dashboard</a>
+        <a href="{{ url_for('admin.new_invitee', admin=request.args.get('admin')) }}">Add Invitee</a>
+    </div>
+</div>
+
+<form method="post" action="{% if editing %}{{ url_for('admin.update_invitee', id=invitee.id, admin=request.args.get('admin')) }}{% else %}{{ url_for('admin.create_invitee', admin=request.args.get('admin')) }}{% endif %}">
+    <div class="form-group">
+        <label for="name">Name:</label>
+        <input type="text" name="name" id="name" maxlength="200" required 
+               value="{{ invitee.name if editing else (name or '') }}">
+    </div>
+    
+    {% if editing %}
+    <div class="form-group">
+        <label>Current Token:</label>
+        <div class="token-display">{{ invitee.invite_token }}</div>
+        <small style="color: #666; margin-top: 5px; display: block;">
+            Invite URL: <a href="{{ request.url_root }}?token={{ invitee.invite_token }}" target="_blank">{{ request.url_root }}?token={{ invitee.invite_token }}</a>
+        </small>
+    </div>
+    {% endif %}
+    
+    <div style="margin-top: 30px;">
+        <button type="submit" class="submit-btn">
+            {% if editing %}Update Invitee{% else %}Create Invitee{% endif %}
+        </button>
+        
+        <a href="{{ url_for('admin.dashboard', admin=request.args.get('admin')) }}" class="btn btn-secondary" style="margin-left: 10px; display: inline-block; text-align: center; width: 100px;">Cancel</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - {{ app_config.EVENT_NAME }} RSVP{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>🛠️ Admin Dashboard</h1>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin.dashboard', admin=request.args.get('admin')) }}">Dashboard</a>
+        <a href="{{ url_for('admin.new_invitee', admin=request.args.get('admin')) }}">Add Invitee</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ invitees|length }}</div>
+        <div class="stat-label">Total Invitees</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ invitees|selectattr('rsvp_id')|list|length }}</div>
+        <div class="stat-label">Responses</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ invitees|rejectattr('rsvp_id','none')|rejectattr('group_size','equalto',-1)|sum(attribute='group_size') or 0 }}</div>
+        <div class="stat-label">Total Attendees</div>
+    </div>
+</div>
+
+<h2>Invitees</h2>
+
+{% if invitees %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Token</th>
+            <th>Status</th>
+            <th>Group Size</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for invitee in invitees %}
+        <tr>
+            <td>{{ invitee.name }}</td>
+            <td><code>{{ invitee.invite_token }}</code></td>
+            <td>
+                {% if invitee.rsvp_id %}
+                    <span class="status-badge status-responded">Responded</span>
+                {% else %}
+                    <span class="status-badge status-pending">Pending</span>
+                {% endif %}
+            </td>
+            <td>{{ 'Unable to Attend' if invitee.group_size == -1 else invitee.group_size or '-' }}</td>
+            <td>
+                <a href="{{ url_for('admin.view_invitee', id=invitee.id, admin=request.args.get('admin')) }}" class="btn btn-primary">View</a>
+                <a href="{{ url_for('admin.edit_invitee', id=invitee.id, admin=request.args.get('admin')) }}" class="btn btn-secondary">Edit</a>
+                <div style="margin-top: 5px;">
+                    <a href="{{ url_for('admin.view_qr_code', id=invitee.id, admin=request.args.get('admin')) }}" class="btn btn-success" target="_blank" title="View QR Code">📱 QR</a>
+                    <a href="{{ url_for('admin.generate_qr_code_route', id=invitee.id, admin=request.args.get('admin')) }}" class="btn btn-warning" title="Download QR Code">💾 QR</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{{ url_for('admin.new_invitee', admin=request.args.get('admin')) }}" class="btn btn-success">Add new invitee</a>
+</div>
+{% else %}
+<div class="text-center" style="margin: 40px 0;">
+    <p>No invitees found.</p>
+    <a href="{{ url_for('admin.new_invitee', admin=request.args.get('admin')) }}" class="btn btn-success">Add the first invitee</a>
+</div>
+{% endif %}
+{% endblock %}

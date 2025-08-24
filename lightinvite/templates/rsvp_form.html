@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>{{ app_config.EVENT_NAME|safe }} - RSVP</h1>
+
+<p><strong>Hello, {{ invitee.name }}!</strong></p>
+<p>{{ app_config.EVENT_DESCRIPTION|safe }}</p>
+<p><strong>When:</strong> {{ app_config.EVENT_WHEN|safe }}</p>
+<p><strong>Where:</strong> {{ app_config.EVENT_WHERE|safe }}</p>
+
+<form method="post" action="{{ url_for('main.submit_rsvp', v=request.args.get('v')) }}">
+  <div class="form-group">
+    <label for="group_size">Number of people in your group:</label>
+    <select name="group_size" id="group_size" required>
+      <option value="">Select...</option>
+      {% for i in range(-1, 11) if i != 0 %}
+        <option value="{{ i }}" {% if existing_rsvp and existing_rsvp.group_size == i %}selected{% endif %}>{{ 'Unable to Attend' if i == -1 else i }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <button type="submit" class="submit-btn">
+    {% if editing %}Update RSVP{% else %}Submit RSVP{% endif %}
+  </button>
+  <div style="margin-top: 10px; text-align: center;">
+      <p style="font-size: 0.8rem; color: #666; font-style: italic; margin: 0;">
+        You may edit your RSVP after submitting.
+      </p>
+  </div>
+</form>
+{% endblock %}

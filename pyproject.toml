@@ -1,0 +1,34 @@
+[project]
+name = "lightinvite"
+authors = [
+  { name="Nick Edner", email="nick@edner.dev" },
+]
+description = "A lightweight and open-source private event RSVP system."
+dependencies = [
+  "flask",
+  "qrcode[pil]",
+]
+requires-python = ">=3.8"
+license = { file="LICENSE.txt" }
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = [
+  "pytest",
+  "coverage"
+]
+dev = [
+  "build"
+]
+
+[build-system]
+requires = ["flit_core<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["lightinvite"]
+
